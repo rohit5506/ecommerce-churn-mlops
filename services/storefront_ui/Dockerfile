@@ -9,7 +9,11 @@ FROM python:3.12-slim AS runtime
 
 WORKDIR /app
 
-RUN useradd --create-home --uid 10001 --shell /sbin/nologin appuser
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --upgrade pip \
+    && useradd --create-home --uid 10001 --shell /sbin/nologin appuser
 
 COPY --from=builder /install /usr/local
 COPY app.py .
