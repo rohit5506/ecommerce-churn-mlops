@@ -20,8 +20,8 @@ postgres:
 orderApi:
   replicaCount: 1
   image:
-    repository: ecommerce-order-api
-    tag: "v1.0.0"
+    repository: ghcr.io/rohit5506/ecommerce-churn-mlops/order-api
+    tag: "latest"
   service:
     port: 8000
   resources:
@@ -35,8 +35,8 @@ orderApi:
 storefrontUi:
   replicaCount: 1
   image:
-    repository: ecommerce-storefront-ui
-    tag: "v1.0.0"
+    repository: ghcr.io/rohit5506/ecommerce-churn-mlops/storefront-ui
+    tag: "latest"
   service:
     port: 8501
   resources:

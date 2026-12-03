@@ -2,4 +2,4 @@ postgres:
   storageClass: standard
 
 image:
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
