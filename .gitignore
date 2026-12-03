@@ -1,0 +1,12 @@
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
+!**/envs/local-kind.tfvars
+!*.tfvars.example
+
+# Environment & Secrets
+.env
+
+# Python
+__pycache__/

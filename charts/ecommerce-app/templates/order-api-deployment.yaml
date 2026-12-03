@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-api
+  labels:
+    {{- include "ecommerce-app.labels" . | nindent 4 }}
+    app: order-api
+spec:
+  replicas: {{ .Values.orderApi.replicaCount }}
+  selector:
+    matchLabels:
+      app: order-api
+  template:
+    metadata:
+      labels:
+        {{- include "ecommerce-app.labels" . | nindent 8 }}
+        app: order-api
+    spec:
+      containers:
+        - name: order-api
+          image: "{{ .Values.orderApi.image.repository }}:{{ .Values.orderApi.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.orderApi.service.port }}
+          envFrom:
+            - secretRef:
+                name: postgres-credentials
+          env:
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POSTGRES_PORT
+              value: {{ .Values.postgres.port | quote }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.orderApi.resources | nindent 12 }}

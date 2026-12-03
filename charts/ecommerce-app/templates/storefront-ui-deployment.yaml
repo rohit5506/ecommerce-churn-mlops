@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storefront-ui
+  labels:
+    {{- include "ecommerce-app.labels" . | nindent 4 }}
+    app: storefront-ui
+spec:
+  replicas: {{ .Values.storefrontUi.replicaCount }}
+  selector:
+    matchLabels:
+      app: storefront-ui
+  template:
+    metadata:
+      labels:
+        {{- include "ecommerce-app.labels" . | nindent 8 }}
+        app: storefront-ui
+    spec:
+      containers:
+        - name: storefront-ui
+          image: "{{ .Values.storefrontUi.image.repository }}:{{ .Values.storefrontUi.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.storefrontUi.service.port }}
+          env:
+            - name: ORDER_API_URL
+              value: "http://order-api:{{ .Values.orderApi.service.port }}"
+          livenessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /_stcore/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.storefrontUi.resources | nindent 12 }}
