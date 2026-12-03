@@ -1,0 +1,2 @@
+# Trivy reports setuptools 70.3.0 on Python stdlib even after upgrading setuptools and removing ensurepip
+CVE-2025-47273
