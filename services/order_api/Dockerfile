@@ -18,6 +18,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir --upgrade pip setuptools \
+    && rm -rf /usr/local/lib/python3.*/ensurepip \
     && useradd --create-home --uid 10001 --shell /sbin/nologin appuser
 
 COPY --from=builder /install /usr/local
