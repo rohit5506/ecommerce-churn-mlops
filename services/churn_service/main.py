@@ -61,7 +61,12 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Customer Churn Inference Service", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="Customer Churn Inference Service",
+    version="1.0.0",
+    lifespan=lifespan,
+    telemetry={"tracing": False, "metrics": False, "logs": False},
+)
 Instrumentator().instrument(app).expose(app)
 
 

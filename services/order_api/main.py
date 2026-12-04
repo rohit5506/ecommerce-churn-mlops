@@ -135,7 +135,12 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="E-Commerce Order API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="E-Commerce Order API",
+    version="1.0.0",
+    lifespan=lifespan,
+    telemetry={"tracing": False, "metrics": False, "logs": False},
+)
 Instrumentator().instrument(app).expose(app)
 
 
