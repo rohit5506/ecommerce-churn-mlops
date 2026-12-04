@@ -1,6 +1,9 @@
 import os
 from datetime import datetime, timezone
 
+os.environ.setdefault("PREFECT_HOME", "/tmp/.prefect")
+os.environ.setdefault("PREFECT_SERVER_EPHEMERAL_STARTUP_TIMEOUT_SECONDS", "60")
+
 import boto3
 from botocore.client import Config
 import mlflow
@@ -14,8 +17,6 @@ from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sqlalchemy import create_engine, text
-
-os.environ.setdefault("PREFECT_HOME", "/tmp/.prefect")
 
 POSTGRES_HOST = os.getenv("POSTGRES_HOST", "postgres.app.svc.cluster.local")
 POSTGRES_PORT = os.getenv("POSTGRES_PORT", "5432")
