@@ -62,6 +62,9 @@ resource "helm_release" "mlflow" {
           mountPath = "/mlflow"
         }
       ]
+      service = {
+        port = 5000
+      }
       resources = {
         requests = {
           cpu    = "100m"
@@ -69,7 +72,7 @@ resource "helm_release" "mlflow" {
         }
         limits = {
           cpu    = "500m"
-          memory = "1Gi"
+          memory = "2Gi"
         }
       }
     })
