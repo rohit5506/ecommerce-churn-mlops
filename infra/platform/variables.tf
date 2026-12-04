@@ -31,3 +31,9 @@ variable "grafana_admin_password" {
   type        = string
   sensitive   = true
 }
+
+variable "base_domain" {
+  description = "Base domain for platform HTTPRoute hostnames"
+  type        = string
+  default     = "local"
+}
