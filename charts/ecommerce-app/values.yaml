@@ -1,6 +1,9 @@
 image:
   pullPolicy: IfNotPresent
 
+gateway:
+  enabled: true
+
 postgres:
   image: postgres:16-alpine
   storageClass: standard
