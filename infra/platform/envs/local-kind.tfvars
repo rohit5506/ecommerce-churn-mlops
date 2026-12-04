@@ -1,2 +1,3 @@
-kube_context  = "kind-mlops-cluster"
-storage_class = "standard"
+kube_context           = "kind-mlops-cluster"
+storage_class          = "standard"
+grafana_admin_password = "admin"

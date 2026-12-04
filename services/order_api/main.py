@@ -4,6 +4,7 @@ import os
 from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
 from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, create_engine, func, text
 from sqlalchemy.orm import Session, declarative_base, relationship, sessionmaker
@@ -134,6 +135,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="E-Commerce Order API", version="1.0.0", lifespan=lifespan)
+Instrumentator().instrument(app).expose(app)
 
 
 def get_db():
