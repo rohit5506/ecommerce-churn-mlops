@@ -71,6 +71,26 @@ with tab_customers:
             col2.metric("Churn-Risk Customers", int(df_summary["is_churn_risk"].sum()))
             col3.metric("Total Revenue", f"${df_summary['total_spend'].sum():,.2f}")
             st.dataframe(df_summary, use_container_width=True, hide_index=True)
+
+            st.divider()
+            st.subheader("Live ML Churn Scoring")
+            options = {
+                f"#{row['customer_id']} - {row['name']} ({row['email']})": int(row["customer_id"])
+                for _, row in df_summary.iterrows()
+            }
+            selected_label = st.selectbox("Select Customer to Score", list(options.keys()))
+            if st.button("Score Churn Risk"):
+                cid = options[selected_label]
+                try:
+                    score_resp = requests.post(f"{ORDER_API_URL}/customers/{cid}/score", timeout=5)
+                    score_resp.raise_for_status()
+                    res = score_resp.json()
+                    m1, m2, m3 = st.columns(3)
+                    m1.metric("Churn Probability", f"{res['churn_probability'] * 100:.1f}%")
+                    m2.metric("Churn Risk", "HIGH RISK" if res["is_churn_risk"] else "LOW RISK")
+                    m3.metric("Model Source", "MLflow @champion" if res["model_loaded"] else "Heuristic Fallback")
+                except requests.RequestException as exc:
+                    st.error(f"Failed to score customer: {exc}")
         else:
             st.info("No customer summaries available.")
     except requests.RequestException as exc:

@@ -6,6 +6,7 @@ from typing import Optional
 from fastapi import Depends, FastAPI, HTTPException, status
 from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
+import requests
 from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, create_engine, func, text
 from sqlalchemy.orm import Session, declarative_base, relationship, sessionmaker
 
@@ -243,3 +244,49 @@ def customers_summary(db: Session = Depends(get_db)):
         )
         for row in rows
     ]
+
+
+CHURN_SERVICE_URL = os.getenv("CHURN_SERVICE_URL", "http://churn-service:8001").rstrip("/")
+
+
+@app.post("/customers/{customer_id}/score")
+def score_customer_churn(customer_id: int, db: Session = Depends(get_db)):
+    row = (
+        db.query(
+            Customer.id,
+            Customer.name,
+            func.count(Order.id).label("order_count"),
+            func.coalesce(func.sum(Order.order_total), 0.0).label("total_spend"),
+            func.max(Order.created_at).label("last_order_at"),
+        )
+        .outerjoin(Order, Customer.id == Order.customer_id)
+        .filter(Customer.id == customer_id)
+        .group_by(Customer.id, Customer.name)
+        .first()
+    )
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Customer not found")
+
+    if row.last_order_at is not None:
+        last_dt = row.last_order_at
+        if last_dt.tzinfo is None:
+            last_dt = last_dt.replace(tzinfo=timezone.utc)
+        recency_days = max(0.0, (datetime.now(timezone.utc) - last_dt).total_seconds() / 86400.0)
+    else:
+        recency_days = 30.0
+
+    payload = {
+        "recency_days": round(recency_days, 2),
+        "order_count": int(row.order_count),
+        "total_spent": round(float(row.total_spend), 2),
+    }
+    try:
+        resp = requests.post(f"{CHURN_SERVICE_URL}/predict", json=payload, timeout=5)
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Churn service unavailable: {exc}",
+        ) from exc
+
+    return {"customer_id": row.id, "customer_name": row.name, **payload, **resp.json()}

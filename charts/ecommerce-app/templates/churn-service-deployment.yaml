@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: churn-service
+  labels:
+    {{- include "ecommerce-app.labels" . | nindent 4 }}
+    app: churn-service
+spec:
+  replicas: {{ .Values.churnService.replicaCount }}
+  selector:
+    matchLabels:
+      app: churn-service
+  template:
+    metadata:
+      labels:
+        {{- include "ecommerce-app.labels" . | nindent 8 }}
+        app: churn-service
+    spec:
+      containers:
+        - name: churn-service
+          image: "{{ .Values.churnService.image.repository }}:{{ .Values.churnService.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.churnService.service.port }}
+          env:
+            - name: MLFLOW_TRACKING_URI
+              value: {{ .Values.ctPipeline.mlflowTrackingUri | quote }}
+            - name: CHURN_MODEL_URI
+              value: "models:/customer-churn@champion"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.churnService.resources | nindent 12 }}

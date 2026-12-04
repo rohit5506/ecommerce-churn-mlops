@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: churn-service
+  labels:
+    {{- include "ecommerce-app.labels" . | nindent 4 }}
+    app: churn-service
+spec:
+  selector:
+    matchLabels:
+      app: churn-service
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

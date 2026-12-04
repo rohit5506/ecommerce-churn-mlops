@@ -31,6 +31,8 @@ spec:
               value: postgres
             - name: POSTGRES_PORT
               value: {{ .Values.postgres.port | quote }}
+            - name: CHURN_SERVICE_URL
+              value: "http://churn-service:{{ .Values.churnService.service.port }}"
           livenessProbe:
             httpGet:
               path: /health

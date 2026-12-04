@@ -49,3 +49,36 @@ storefrontUi:
     limits:
       cpu: 500m
       memory: 512Mi
+
+churnService:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/rohit5506/ecommerce-churn-mlops/churn-service
+    tag: "latest"
+  service:
+    port: 8001
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+ctPipeline:
+  schedule: "0 2 * * 0"
+  image:
+    repository: ghcr.io/rohit5506/ecommerce-churn-mlops/ct-pipeline
+    tag: "latest"
+  mlflowTrackingUri: "http://mlflow.mlops.svc.cluster.local:5000"
+  minioEndpoint: "http://minio.mlops.svc.cluster.local:9000"
+  minioBucket: "dvc-storage"
+  minioAccessKey: "admin"
+  minioSecretKey: "minioadmin123"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi

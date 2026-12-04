@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: churn-ct-pipeline
+  labels:
+    {{- include "ecommerce-app.labels" . | nindent 4 }}
+    app: churn-ct-pipeline
+spec:
+  schedule: {{ .Values.ctPipeline.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata:
+          labels:
+            {{- include "ecommerce-app.labels" . | nindent 12 }}
+            app: churn-ct-pipeline
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: ct-pipeline
+              image: "{{ .Values.ctPipeline.image.repository }}:{{ .Values.ctPipeline.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              envFrom:
+                - secretRef:
+                    name: postgres-credentials
+              env:
+                - name: POSTGRES_HOST
+                  value: "postgres.{{ .Release.Namespace }}.svc.cluster.local"
+                - name: POSTGRES_PORT
+                  value: {{ .Values.postgres.port | quote }}
+                - name: MLFLOW_TRACKING_URI
+                  value: {{ .Values.ctPipeline.mlflowTrackingUri | quote }}
+                - name: MINIO_ENDPOINT
+                  value: {{ .Values.ctPipeline.minioEndpoint | quote }}
+                - name: MINIO_BUCKET
+                  value: {{ .Values.ctPipeline.minioBucket | quote }}
+                - name: MINIO_ACCESS_KEY
+                  value: {{ .Values.ctPipeline.minioAccessKey | quote }}
+                - name: MINIO_SECRET_KEY
+                  value: {{ .Values.ctPipeline.minioSecretKey | quote }}
+                - name: CHURN_SERVICE_URL
+                  value: "http://churn-service.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.churnService.service.port }}"
+              resources:
+                {{- toYaml .Values.ctPipeline.resources | nindent 16 }}

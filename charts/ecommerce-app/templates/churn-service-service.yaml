@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: churn-service
+  labels:
+    {{- include "ecommerce-app.labels" . | nindent 4 }}
+    app: churn-service
+spec:
+  type: ClusterIP
+  selector:
+    app: churn-service
+  ports:
+    - name: http
+      port: {{ .Values.churnService.service.port }}
+      targetPort: http

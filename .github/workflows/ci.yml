@@ -23,6 +23,10 @@ jobs:
             context: ./services/order_api
           - service: storefront-ui
             context: ./services/storefront_ui
+          - service: churn-service
+            context: ./services/churn_service
+          - service: ct-pipeline
+            context: ./services/ct_pipeline
 
     steps:
       - name: Checkout repository
