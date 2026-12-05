@@ -1,0 +1,5 @@
+postgres:
+  storageClass: local-path
+
+image:
+  pullPolicy: Always
