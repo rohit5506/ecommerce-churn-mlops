@@ -37,3 +37,15 @@ variable "base_domain" {
   type        = string
   default     = "local"
 }
+
+variable "enable_tls" {
+  description = "Enable cert-manager and Let's Encrypt HTTPS on ecommerce-gateway"
+  type        = bool
+  default     = false
+}
+
+variable "letsencrypt_email" {
+  description = "Email address used for Let's Encrypt ACME registration"
+  type        = string
+  default     = ""
+}

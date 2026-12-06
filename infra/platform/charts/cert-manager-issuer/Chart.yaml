@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cert-manager-issuer
+description: Let's Encrypt ClusterIssuer for Gateway API HTTP-01
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

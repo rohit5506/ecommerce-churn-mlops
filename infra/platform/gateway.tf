@@ -11,5 +11,16 @@ resource "helm_release" "ecommerce_gateway" {
   chart     = "${path.module}/charts/ecommerce-gateway"
   namespace = "envoy-gateway-system"
 
-  depends_on = [helm_release.envoy_gateway]
+  values = [
+    yamlencode({
+      enableTls  = var.enable_tls
+      baseDomain = var.base_domain
+    })
+  ]
+
+  depends_on = [
+    helm_release.envoy_gateway,
+    helm_release.cert_manager,
+    helm_release.letsencrypt_issuer,
+  ]
 }

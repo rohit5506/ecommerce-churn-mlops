@@ -3,6 +3,10 @@ kind: Gateway
 metadata:
   name: ecommerce-gateway
   namespace: envoy-gateway-system
+  {{- if .Values.enableTls }}
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  {{- end }}
 spec:
   gatewayClassName: eg
   listeners:
@@ -12,3 +16,49 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    {{- if .Values.enableTls }}
+    - name: https-root
+      protocol: HTTPS
+      port: 443
+      hostname: {{ .Values.baseDomain | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: tls-root
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-mlflow
+      protocol: HTTPS
+      port: 443
+      hostname: {{ printf "mlflow.%s" .Values.baseDomain | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: tls-mlflow
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-grafana
+      protocol: HTTPS
+      port: 443
+      hostname: {{ printf "grafana.%s" .Values.baseDomain | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: tls-grafana
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-argocd
+      protocol: HTTPS
+      port: 443
+      hostname: {{ printf "argocd.%s" .Values.baseDomain | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: tls-argocd
+      allowedRoutes:
+        namespaces:
+          from: All
+    {{- end }}

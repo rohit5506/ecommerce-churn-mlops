@@ -9,8 +9,9 @@ resource "kubernetes_manifest" "mlflow_route" {
     spec = {
       parentRefs = [
         {
-          name      = "ecommerce-gateway"
-          namespace = "envoy-gateway-system"
+          name        = "ecommerce-gateway"
+          namespace   = "envoy-gateway-system"
+          sectionName = var.enable_tls ? "https-mlflow" : "http"
         }
       ]
       hostnames = ["mlflow.${var.base_domain}"]
@@ -53,8 +54,9 @@ resource "kubernetes_manifest" "grafana_route" {
     spec = {
       parentRefs = [
         {
-          name      = "ecommerce-gateway"
-          namespace = "envoy-gateway-system"
+          name        = "ecommerce-gateway"
+          namespace   = "envoy-gateway-system"
+          sectionName = var.enable_tls ? "https-grafana" : "http"
         }
       ]
       hostnames = ["grafana.${var.base_domain}"]
@@ -97,8 +99,9 @@ resource "kubernetes_manifest" "argocd_route" {
     spec = {
       parentRefs = [
         {
-          name      = "ecommerce-gateway"
-          namespace = "envoy-gateway-system"
+          name        = "ecommerce-gateway"
+          namespace   = "envoy-gateway-system"
+          sectionName = var.enable_tls ? "https-argocd" : "http"
         }
       ]
       hostnames = ["argocd.${var.base_domain}"]
@@ -127,5 +130,51 @@ resource "kubernetes_manifest" "argocd_route" {
     helm_release.envoy_gateway,
     helm_release.ecommerce_gateway,
     helm_release.argocd,
+  ]
+}
+
+resource "kubernetes_manifest" "http_to_https_redirect" {
+  count = var.enable_tls ? 1 : 0
+
+  manifest = {
+    apiVersion = "gateway.networking.k8s.io/v1"
+    kind       = "HTTPRoute"
+    metadata = {
+      name      = "http-to-https-redirect"
+      namespace = "envoy-gateway-system"
+    }
+    spec = {
+      parentRefs = [
+        {
+          name        = "ecommerce-gateway"
+          namespace   = "envoy-gateway-system"
+          sectionName = "http"
+        }
+      ]
+      hostnames = [
+        var.base_domain,
+        "mlflow.${var.base_domain}",
+        "grafana.${var.base_domain}",
+        "argocd.${var.base_domain}",
+      ]
+      rules = [
+        {
+          filters = [
+            {
+              type = "RequestRedirect"
+              requestRedirect = {
+                scheme     = "https"
+                statusCode = 301
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+
+  depends_on = [
+    helm_release.envoy_gateway,
+    helm_release.ecommerce_gateway,
   ]
 }
